@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Google Sans', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+      background: #f0f4f9;
+      color: #1f1f1f;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header h1 {
+      font-size: 24px;
+      color: #1a73e8;
+      margin-bottom: 4px;
+    }
+    .header p {
+      font-size: 14px;
+      color: #5f6368;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .card h2 {
+      font-size: 16px;
+      color: #1a73e8;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #3c4043;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'Noto Sans JP', monospace;
+      line-height: 1.7;
+      resize: vertical;
+      min-height: 200px;
+      transition: border-color 0.2s;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+    }
+
+    /* Classroom チェックボックス */
+    .classroom-list {
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .classroom-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .classroom-item:hover {
+      background: #f1f3f4;
+    }
+    .classroom-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-right: 12px;
+      cursor: pointer;
+      accent-color: #1a73e8;
+    }
+    .classroom-item label {
+      margin: 0;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: normal;
+    }
+    .classroom-section {
+      font-size: 12px;
+      color: #5f6368;
+      margin-left: 4px;
+    }
+
+    .classroom-loading, .classroom-error {
+      padding: 16px;
+      text-align: center;
+      font-size: 14px;
+      color: #5f6368;
+    }
+    .classroom-error { color: #d93025; }
+
+    /* プロンプト */
+    .prompt-box {
+      background: #f8f9fa;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 12px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 200px;
+      overflow-y: auto;
+      line-height: 1.6;
+      color: #3c4043;
+    }
+
+    /* ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #1a73e8;
+      color: #fff;
+      width: 100%;
+      font-size: 16px;
+      padding: 14px;
+    }
+    .btn-primary:hover { background: #1557b0; }
+    .btn-primary:disabled {
+      background: #dadce0;
+      color: #80868b;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-size: 13px;
+      padding: 8px 16px;
+    }
+    .btn-secondary:hover { background: #d2e3fc; }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: #1a73e8;
+      color: #fff;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    /* 発表タイミング切替 */
+    .release-toggle {
+      display: flex;
+      gap: 0;
+      border: 2px solid #1a73e8;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .release-option {
+      flex: 1;
+      padding: 12px 16px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      background: #fff;
+      color: #3c4043;
+      border: none;
+    }
+    .release-option.active {
+      background: #1a73e8;
+      color: #fff;
+    }
+    .release-option:hover:not(.active) {
+      background: #e8f0fe;
+    }
+    .release-description {
+      font-size: 12px;
+      color: #5f6368;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+    }
+
+    /* 結果表示 */
+    .result-panel {
+      display: none;
+    }
+    .result-success {
+      background: #e6f4ea;
+      border: 1px solid #34a853;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-error {
+      background: #fce8e6;
+      border: 1px solid #d93025;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .result-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    .result-success .result-title { color: #1e8e3e; }
+    .result-error .result-title { color: #d93025; }
+
+    .result-item {
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .result-classroom {
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 8px 0;
+    }
+    .result-classroom .status-ok { color: #1e8e3e; }
+    .result-classroom .status-ng { color: #d93025; }
+
+    .next-steps {
+      background: #fff3e0;
+      border: 1px solid #fb8c00;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .next-steps h3 {
+      color: #e65100;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .next-steps ol {
+      padding-left: 20px;
+    }
+    .next-steps li {
+      margin-bottom: 6px;
+    }
+
+    /* フォーマット例 */
+    .format-example {
+      background: #fff;
+      border: 1px dashed #dadce0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #3c4043;
+      line-height: 1.8;
+    }
+
+    /* ローディング */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.85);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .loading-overlay.active { display: flex; }
+
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid #dadce0;
+      border-top: 4px solid #1a73e8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .loading-text {
+      margin-top: 16px;
+      font-size: 15px;
+      color: #3c4043;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #5f6368;
+      margin-top: 4px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 14px;
+      color: #1a73e8;
+      font-weight: 500;
+      padding: 4px 0;
+    }
+    details[open] summary { margin-bottom: 8px; }
+
+    /* 警告バナー */
+    .warning-banner {
+      background: #fce8e6;
+      border: 1px solid #d93025;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #d93025;
+      display: none;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #80868b;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">クイズを作成中...</div>
+</div>
+
+<div class="container">
+
+  <div class="header">
+    <h1>🎯 クイズ作成ツール</h1>
+    <p>NotebookLMの出力を貼り付けるだけでGoogle Forms＋Classroom課題を作成</p>
+  </div>
+
+  <!-- テンプレート未設定の警告 -->
+  <div class="warning-banner" id="templateWarning">
+    ⚠️ テンプレートフォームが未設定です。管理者がセットアップを完了するまで、結果表示の設定（発表タイミング）は反映されません。
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <h2><span class="step-num">1</span> NotebookLMで問題を生成する</h2>
+    <p style="font-size:14px; margin-bottom:12px;">
+      以下のプロンプトをコピーして、NotebookLMに貼り付けてください。<br>
+      末尾の「教材内容」部分は、教えている内容に合わせて変更してください。
+    </p>
+    <div class="prompt-box" id="promptBox"></div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="copyPrompt()">📋 プロンプトをコピー</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <h2><span class="step-num">2</span> NotebookLMの出力を貼り付ける</h2>
+
+    <label for="quizTitle">クイズのタイトル</label>
+    <input type="text" id="quizTitle" placeholder="例：N3文法テスト 第1回" style="margin-bottom:16px;">
+
+    <label for="quizText">問題データ（セミコロン区切り）</label>
+    <textarea id="quizText" placeholder="NotebookLMの出力をここに貼り付けてください..."></textarea>
+    <p class="hint">1行に1問、セミコロン（;）区切りで入力してください。</p>
+
+    <details style="margin-top:12px;">
+      <summary>📖 フォーマット例を見る</summary>
+      <div class="format-example">問題文;選択肢A;選択肢B;選択肢C;選択肢D;正解;解説
+
+【例】
+「明日は天気が（　）そうです。」に入る正しいものはどれですか。;よく;よさ;いい;よい;A;「〜そうです」（伝聞）の前は普通形なので「よく」が正解です。
+「電車に乗る（　）、切符を買ってください。」に入る正しいものはどれですか。;まえに;あとで;ながら;ために;A;「〜前に」は動作の前にすることを表します。</div>
+    </details>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card">
+    <h2><span class="step-num">3</span> 結果の発表タイミング</h2>
+    <p style="font-size:14px; margin-bottom:8px;">
+      生徒がフォームを送信した後、結果をいつ表示するかを選択してください。
+    </p>
+    <div class="release-toggle">
+      <button class="release-option active" id="releaseImmediate" onclick="setRelease(true)">
+        📊 送信直後に表示
+      </button>
+      <button class="release-option" id="releaseManual" onclick="setRelease(false)">
+        🔒 手動で発表
+      </button>
+    </div>
+    <div class="release-description" id="releaseDesc">
+      生徒がテストを送信したら、すぐに点数・正解・不正解・解説が表示されます。日常の小テストに最適です。
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="card">
+    <h2><span class="step-num">4</span> 配信するClassroomを選択する</h2>
+    <p style="font-size:14px; margin-bottom:12px;">
+      下書き課題として登録されます。配信タイミングや期限はClassroomで設定できます。<br>
+      複数選択すると、クラスごとに別のフォームが自動生成されます。
+    </p>
+    <div class="classroom-list" id="classroomList">
+      <div class="classroom-loading">📚 Classroom一覧を読み込み中...</div>
+    </div>
+  </div>
+
+  <!-- 実行ボタン -->
+  <button class="btn btn-primary" id="createBtn" onclick="createQuiz()" disabled>
+    🎯 クイズを作成して下書き登録
+  </button>
+
+  <!-- 結果表示 -->
+  <div class="result-panel" id="resultPanel" style="margin-top:16px;"></div>
+
+  <div class="footer">
+    クイズ作成ツール v1.1 — Forms + Classroom 連携
+  </div>
+
+</div>
+
+<script>
+  var immediateRelease = true;
+
+  window.addEventListener('load', function() {
+    loadClassrooms();
+    loadPrompt();
+    checkTemplateStatus();
+  });
+
+  // プロンプト
+  function loadPrompt() {
+    google.script.run
+      .withSuccessHandler(function(text) {
+        document.getElementById('promptBox').textContent = text;
+      })
+      .getPromptTemplate();
+  }
+
+  function copyPrompt() {
+    var text = document.getElementById('promptBox').textContent;
+    navigator.clipboard.writeText(text).then(function() {
+      showToast('プロンプトをコピーしました');
+    });
+  }
+
+  // テンプレート設定チェック
+  function checkTemplateStatus() {
+    google.script.run
+      .withSuccessHandler(function(status) {
+        if (!status.configured) {
+          document.getElementById('templateWarning').style.display = 'block';
+        }
+      })
+      .getTemplateStatus();
+  }
+
+  // 発表タイミング切替
+  function setRelease(isImmediate) {
+    immediateRelease = isImmediate;
+    var btnImm = document.getElementById('releaseImmediate');
+    var btnMan = document.getElementById('releaseManual');
+    var desc = document.getElementById('releaseDesc');
+
+    if (isImmediate) {
+      btnImm.classList.add('active');
+      btnMan.classList.remove('active');
+      desc.textContent = '生徒がテストを送信したら、すぐに点数・正解・不正解・解説が表示されます。日常の小テストに最適です。';
+    } else {
+      btnImm.classList.remove('active');
+      btnMan.classList.add('active');
+      desc.textContent = '先生が発表するまで生徒は結果を見られません。全員が回答し終わるのを待ってから結果を公開したい場合に使います。';
+    }
+  }
+
+  // Classroom一覧
+  function loadClassrooms() {
+    google.script.run
+      .withSuccessHandler(function(result) {
+        var container = document.getElementById('classroomList');
+        if (!result.success) {
+          container.innerHTML = '<div class="classroom-error">⚠️ ' + result.error + '</div>';
+          return;
+        }
+        if (result.courses.length === 0) {
+          container.innerHTML = '<div class="classroom-loading">担当しているアクティブなClassroomがありません。</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < result.courses.length; i++) {
+          var c = result.courses[i];
+          var sectionText = c.section ? ' <span class="classroom-section">— ' + c.section + '</span>' : '';
+          html += '<div class="classroom-item">' +
+            '<input type="checkbox" id="cls_' + c.id +
+            '" data-id="' + c.id +
+            '" data-name="' + escapeHtml(c.name) +
+            '" onchange="updateButton()">' +
+            '<label for="cls_' + c.id + '">' +
+            escapeHtml(c.name) + sectionText + '</label></div>';
+        }
+        container.innerHTML = html;
+        updateButton();
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('classroomList').innerHTML =
+          '<div class="classroom-error">⚠️ 読み込みエラー: ' + err.message + '</div>';
+      })
+      .getMyClassrooms();
+  }
+
+  // ボタン制御
+  function updateButton() {
+    var title = document.getElementById('quizTitle').value.trim();
+    var text = document.getElementById('quizText').value.trim();
+    var checked = document.querySelectorAll('.classroom-list input:checked');
+    document.getElementById('createBtn').disabled = !(title && text && checked.length > 0);
+  }
+
+  document.addEventListener('input', function(e) {
+    if (e.target.id === 'quizTitle' || e.target.id === 'quizText') {
+      updateButton();
+    }
+  });
+
+  // クイズ作成
+  function createQuiz() {
+    var title = document.getElementById('quizTitle').value.trim();
+    var rawText = document.getElementById('quizText').value.trim();
+    var checkedBoxes = document.querySelectorAll('.classroom-list input:checked');
+
+    if (!title || !rawText || checkedBoxes.length === 0) return;
+
+    var classroomIds = [];
+    for (var i = 0; i < checkedBoxes.length; i++) {
+      classroomIds.push({
+        id: checkedBoxes[i].getAttribute('data-id'),
+        name: checkedBoxes[i].getAttribute('data-name')
+      });
+    }
+
+    var releaseText = immediateRelease ? '送信直後に結果表示' : '手動で結果発表';
+    var classNames = classroomIds.map(function(c) { return c.name; }).join('\n  ');
+    var msg = 'クイズを作成しますか？\n\n' +
+      'タイトル: ' + title + '\n' +
+      '結果発表: ' + releaseText + '\n' +
+      '配信先 (' + classroomIds.length + 'クラス):\n  ' + classNames + '\n\n' +
+      '※ Classroomには「下書き」として登録されます。';
+    if (!confirm(msg)) return;
+
+    showLoading('クイズを作成中...');
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        hideLoading();
+        showResult(result);
+      })
+      .withFailureHandler(function(err) {
+        hideLoading();
+        showError('処理中にエラーが発生しました：\n' + err.message);
+      })
+      .processQuiz({
+        title: title,
+        rawText: rawText,
+        classroomIds: classroomIds,
+        immediateRelease: immediateRelease
+      });
+  }
+
+  // 結果表示
+  function showResult(result) {
+    var panel = document.getElementById('resultPanel');
+    panel.style.display = 'block';
+
+    if (!result.success) {
+      panel.innerHTML = '<div class="result-error">' +
+        '<div class="result-title">⚠️ エラー</div>' +
+        '<div style="white-space:pre-wrap;">' + escapeHtml(result.error) + '</div></div>';
+      panel.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    var s = result.summary;
+    var releaseLabel = s.immediateRelease ? '送信直後に表示' : '手動で発表';
+    var html = '<div class="result-success">';
+    html += '<div class="result-title">✅ クイズの作成が完了しました！</div>';
+    html += '<div class="result-item">📌 タイトル：' + escapeHtml(s.masterTitle) + '</div>';
+    html += '<div class="result-item">📝 作成された問題数：' +
+      s.questionsCreated + '/' + s.questionsTotal + '問' +
+      '（合計 ' + s.totalPoints + '点）</div>';
+    html += '<div class="result-item">📊 結果発表：' + releaseLabel + '</div>';
+    html += '<div class="result-item">📁 保存先：<a href="' + s.folderUrl +
+      '" target="_blank">Googleドライブ「クイズフォーム」フォルダ</a></div>';
+
+    if (s.parseErrors && s.parseErrors.length > 0) {
+      html += '<div class="result-item" style="color:#e65100;">⚠️ 解析時の注意：' +
+        escapeHtml(s.parseErrors.join(', ')) + '</div>';
+    }
+    if (s.questionErrors && s.questionErrors.length > 0) {
+      html += '<div class="result-item" style="color:#e65100;">⚠️ 問題作成時の注意：' +
+        escapeHtml(s.questionErrors.join(', ')) + '</div>';
+    }
+
+    html += '<div style="margin-top:12px;font-weight:bold;">📚 Classroom登録結果：</div>';
+    for (var i = 0; i < s.classrooms.length; i++) {
+      var cr = s.classrooms[i];
+      html += '<div class="result-classroom">';
+      if (cr.assignmentResult.success) {
+        html += '<span class="status-ok">✅</span> <strong>' +
+          escapeHtml(cr.className) + '</strong> — 下書き登録完了';
+        html += '<br><a href="' + cr.formEditUrl +
+          '" target="_blank" style="font-size:13px;">フォームを確認する</a>';
+      } else {
+        html += '<span class="status-ng">❌</span> <strong>' +
+          escapeHtml(cr.className) + '</strong> — エラー: ' +
+          escapeHtml(cr.assignmentResult.error);
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+
+    html += '<div class="next-steps">' +
+      '<h3>📋 次のステップ（重要）</h3>' +
+      '<ol>' +
+      '<li>Google Classroomを開き、下書き課題を確認する</li>' +
+      '<li>「成績のインポート」がONになっていることを確認する</li>' +
+      '<li>期限日時を設定して「割り当て」ボタンで配信する</li>' +
+      '</ol></div>';
+
+    panel.innerHTML = html;
+    panel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showError(msg) {
+    var panel = document.getElementById('resultPanel');
+    panel.style.display = 'block';
+    panel.innerHTML = '<div class="result-error">' +
+      '<div class="result-title">⚠️ エラー</div>' +
+      '<div style="white-space:pre-wrap;">' + escapeHtml(msg) + '</div></div>';
+    panel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ユーティリティ
+  function showLoading(text) {
+    document.getElementById('loadingText').textContent = text;
+    document.getElementById('loading').classList.add('active');
+    document.getElementById('createBtn').disabled = true;
+  }
+
+  function hideLoading() {
+    document.getElementById('loading').classList.remove('active');
+    updateButton();
+  }
+
+  function showToast(msg) {
+    var toast = document.createElement('div');
+    toast.textContent = msg;
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);' +
+      'background:#323232;color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;';
+    document.body.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 2000);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.toString()
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
