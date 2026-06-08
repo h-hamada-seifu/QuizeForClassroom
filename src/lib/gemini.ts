@@ -12,7 +12,7 @@ export async function generateQuizQuestions(
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
   const model = genAI.getGenerativeModel({
-    model: 'gemini-2.5-pro-preview-05-06',
+    model: 'gemini-3.5-flash',
     generationConfig: {
       temperature: 0.1,
       responseMimeType: 'application/json',
@@ -21,6 +21,8 @@ export async function generateQuizQuestions(
         properties: {
           questions: {
             type: SchemaType.ARRAY,
+            // スキーマ側でも最小件数を指定し、指定問題数の生成を補強する
+            minItems: numQuestions,
             items: {
               type: SchemaType.OBJECT,
               properties: {
@@ -95,17 +97,27 @@ function buildPrompt(text: string, chapterRange: string, numQuestions: number): 
     ? `\n\n【出題範囲】\n${chapterRange} の範囲から出題してください。`
     : '';
 
-  return `以下の教材内容から、内容の理解度を測る4択問題を${numQuestions}問作成してください。
+  return `あなたは教材から理解度テストを作成する専門家です。
+以下の教材の内容に基づいて、内容の理解度を測る4択問題を「正確に${numQuestions}問」作成してください。
+
+【最重要：問題数】
+- 必ず正確に${numQuestions}問を作成すること。${numQuestions}問に満たないのは禁止です。
+- 教材内にすでに問題や設問が含まれていても、それをそのまま転記してはいけません。
+  教材の知識・内容を理解しているかを問う問題を、あなた自身が新たに作成してください。
+- 1つの題材から、観点を変えた複数の問題を作ってもかまいません（言い換え・応用・正誤判定など）。
+- 教材の情報量が少ない場合でも、観点や問い方を工夫して、必ず${numQuestions}問に到達させること。
 
 【ルール】
-- 教材に書かれている内容のみから出題すること
-- 教材に記載のない情報は使用しないこと
-- 留学生にもわかりやすい、平易な自然な日本語で作成すること
+- 教材に書かれている知識の範囲内で出題すること（教材にない事実を捏造しないこと）
+- 留学生にもわかりやすい、平易で自然な日本語で作成すること
 - 各問題に簡潔な解説をつけること
 - 選択肢は紛らわしい内容を含め、適度な難易度にすること
 - correctIndexは正解の選択肢のインデックス（0から始まる）を指定すること
 ${rangeInstruction}
 
 【教材内容】
-${text}`;
+${text}
+
+【出力前の最終確認】
+出力する前に、問題数がちょうど${numQuestions}問あることを必ず確認してください。`;
 }
